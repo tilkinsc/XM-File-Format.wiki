@@ -4,6 +4,8 @@
 ## Overview
 XMI file stands for X-Media-Image. This file stores only RGBA data. RGB is possible, but not supported by this library. It may be supported in the future, but demands of RGB-formatted images is unheard of as of now. The byte order is big-endian. This image is 32 bit, not 24 bit. 24 bit implies that the image is RGB, not RGBA like 32 bit.
 
+The purpose of the file is to store uncompressed image data and metadata about that image, which loads faster than normal data. The only cost for not having a overhead of load time is the file size. The file size issue is not present in the transfer of data. See XMP File Format for more utilization details, which remedy the transfer problem. The metadata is meant to keep it neat. In a lot of file formats, things such as data taken, previous file version compatibility, and weird pixel store formats exist. The goal for the metadata of this image is to be minimalist to what video game images need, which makes life a lot easier and code a lot cleaner. For example, checking if there is any transparency manually doesn't exist because one byte exists in the metadata to determine if there is translucency at all within the pixels. This saves iterating through the pixels _pixels % pixel-length_ time at load.
+
 ## Structure
 
 ### Header
