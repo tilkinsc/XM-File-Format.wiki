@@ -2,6 +2,8 @@
 
 ## PNG Files
 
+***
+
 ### File Size
 PNG files were made with standard deflate and inflate compression. The XM File format also features this compression. As space on a typical computer is now 1TB+, file space isn't a problem. That is why XM File format was chosen to be uncompressed when stored on the file system. The real problem is internet speeds. Living in a world where common people have ADSL, the typical internet user will spend a couple hours downloading lots of images for the games. This is where compression steps in. PNG is an excellent file format to use. However, the overhead is you have to decompress the file. With this library, you just need to pack everything, ship the data, and unpack everything. You also get that multi-file similarity which ever further inflates the file, thus reducing size. Internet speeds are then fast as possible.
 
@@ -13,6 +15,8 @@ PNG files are lengthy to load, and even lengthier when you need to make checks t
 
 ## BMP Files
 
+***
+
 ### File size
 Similar to PNG files, BMP files are pretty gross to load. They can come in my different compression methods that you have to manually decompress. Although, they are mostly seen compressed like PNGs. When they are not compressed, they utilize the same amount of space. The difference here is there are tons of bulk data. The bulk data I am talking about comes from ancient times, and are built off compatibility with the different version of the same file. 
 
@@ -23,6 +27,8 @@ BMP files store pixels in a weird fashion that involves padding to 4 bytes calcu
 There is just the different in load time. BMP files use 2 headers. XM uses 1. The 2 headers are of size 40 and 14. Although, for compatibility, these are actually variable and the length stored within the headers themselves. So after loading 40 and 14 bytes in a buffer, comes the actual pixel loading. In XM you load the pixels straight into an array then be on your merry way. With BMP, you have to create a buffer of padded size and flip bytes around. Thats a deal breaker, why not just convert the file?
 
 ## DDS Files
+
+***
 
 ### File Size
 while DDS files are fantastic, they run into overhead still. In a stressful application, you send image data over the pipeline to the graphics card as fast as you can. This is compressed data. You will run into overhead of the graphics card decompressing the data as it goes. This amount can add up fast.
@@ -37,5 +43,7 @@ Since XM files are not compressed, sending data over to the graphics card is raw
 As partially explained in file size, loading a DDS file has an overhead of decompression. This is as far as I can tell with speed. There are issues with using DDS files though. One of which are in fact the visual appeal. It is not recommended to use DDS files when you have smooth gradients per using the lossy compression. You should be using a lossless compression method. 
 
 ## JPG
+
+***
 
 # TODO
