@@ -2,38 +2,43 @@
 
 
 ## Overview
-XMI file stands for X-Media-Image. This file stores only RGBA data. RGB is possible, but not supported by this library. It may be supported in the future, but demands of RGB-formatted images is unheard of as of now. The byte order is big-endian. This image is 32 bit, not 24 bit. 24 bit implies that the image is RGB, not RGBA like 32 bit.
+XMI file stands for X-Media-Image. This file stores only Monochrome, RGB, or RGBA data. The byte order is big-endian. The actual pixel data can be compressed, and will need some sort of decompression, if compressed.
 
-The purpose of the file is to store uncompressed image data and metadata about that image, which loads faster than normal data. The only cost for not having a overhead of load time is the file size. The file size issue is not present in the transfer of data. See XMP File Format for more utilization details, which remedy the transfer problem. The metadata is meant to keep it neat. In a lot of file formats, things such as data taken, previous file version compatibility, and weird pixel store formats exist. The goal for the metadata of this image is to be minimalist to what video game images need, which makes life a lot easier and code a lot cleaner. For example, checking if there is any transparency manually doesn't exist because one byte exists in the metadata to determine if there is translucency at all within the pixels. This saves iterating through the pixels _pixels % pixel-length_ times at load.
+The purpose of the file is to store basic image data and metadata about that image, which loads faster than normal data. Expect around 34% speedup for non-compressed XMI files verses inflated PNG files. See XMP File Format for more utilization details, which remedy the transfer problem over slow networks such as ADSL. The metadata is meant to be neat and organized. In a lot of file formats, things such as data taken, previous file version compatibility, and weird pixel store formats exist. The goal for the metadata of this image is to be minimalist to what video game images need, which isn't much, which makes life a lot easier and code a lot cleaner.
 
 ## Structure
 
 ### Header
-The structure is made to be simple. The header, as of now, is 5 bytes long. The first byte is treated as a boolean by the loader. It marks whether or not there is any translucency within the alpha pixels. This is checked, in code, by _hasTransparency = bytes[0] == 1_. The next 4 bytes are two bytes pairs, which make up shorts. The first two bytes make up the width. The second two bytes make up the height.
+The structure is made to be simple. The header, as of now, is 9 bytes long. The first 3 bytes are the file signiture. For XMI files, the first 3 bytes make up "xmi". It marks whether or not this is a XMI file. The next 4 bytes are two shorts. The first 2 bytes are width. The second 2 bytes are height. Following this are two independant bytes which represent the color model (Monochrome, RGB, RGBA) and compression method. Note, the compression method doesn't have guidelines to which number in the byte spectrum points to what. You should NOT rely on _width * height * colorModel_ for your following bytes.
 
-Refer to this table for reference.
-
-| Byte  | Data Type | Resulting Data |
-|-------|-----------|----------------|
-| 0     | boolean   | Transparency   |
-| 1     | short     | Width          |
-| 2     | short     | Width          |
-| 3     | short     | Height         |
-| 4     | short     | Height         |
-
-### Body
-Directly after the 5 byte header are the pixels. This file format only has RGBA values. This means 4 bytes to a pixel. There are no new lines. It is an array of bytes whose _length % 4 == 0_. This means _width * height * 4 == length_. The bytes are in the order of top-left pixel to bottom-right. None of that nasty BMP backwards stuff.
 
 Refer to this table for reference.
 
 | Byte | Data Type | Resulting Data |
 |------|-----------|----------------|
-| 0    | byte      | R              |
-| 1    | byte      | G              |
-| 2    | byte      | B              |
-| 3    | byte      | A              |
-| 4    | byte      | R              |
-| 5    | byte      | G              |
-| 6    | byte      | B              |
-| 7    | byte      | A              |
+| 0    | byte      | X              |
+| 1    | byte      | M              |
+| 2    | byte      | I              |
+| 3    | short     | Width 1        |
+| 4    | short     | Width 2        |
+| 5    | short     | Height 1       |
+| 6    | short     | Height 2       |
+| 7    | byte      | Color Model    |
+| 8    | byte      | Compression    |
+
+### Body
+Directly after the header are the pixels with the length of the pixel body. Since the pixels can be compressed, there is an int before the pixel data. This int tells you how many bytes of data follow from after till the end of the file. Do not assume _width * height * colorModel_ is the length of the file's bytes. There are no intentional new lines, adding ugliness to the file. The bytes are mandatory to be in the order of top-left pixel to bottom-right, read right to left. None of that nasty BMP backwards stuff.
+
+Refer to this table for reference.
+
+| Byte | Data Type | Resulting Data |
+|------|-----------|----------------|
+| 0    | int       | Data Size 1    |
+| 1    | int       | Data Size 2    |
+| 2    | int       | Data Size 3    |
+| 3    | int       | Data Size 4    |
+| 4    | int       | R              |
+| 5    | int       | G              |
+| 6    | int       | B              |
+| 7    | int       | A              |
 | ..   | ..        | ..             |
