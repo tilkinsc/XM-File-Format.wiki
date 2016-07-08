@@ -4,39 +4,38 @@
 ## Overview
 XMM file stands for X-Media-Mipmap. This file stores XMI File formatted data. See body for more details on storage. See XMI File Documentation for more information on the format of stored data. The byte order is big-endian.
 
-The purpose of this file is to store multiple XMI files and metadata to create mipmaps. see XMI File Format for more information on XMI files. The goal for the metadata of this image is to be minimalist to what video game mipmaps need, which makes life a lot easier and code a lot cleaner. For example, checking if there is any transparency manually among all images doesn't exist because one byte exists in the metadata to determine if there is translucency at all within the all pixels. This saves iterating through the pixels _images * (pixels % pixel-length)_ times at load for each image, using XMI File Format in unison. This file format also saves opening of many files and the overhead of reading all of them separately, while saving the possibility one file may be locked and the whole application crashes grossly.
+The purpose of this file is to store multiple XMI files to create mipmaps. There are other uses, such as motion picture, but that is a very crude way of doing that. It does NOT directly store the XMI file inside of it. See XMI File Format for more information on XMI files. The goal for the metadata of this image is to be minimalist to what video game mipmaps need, which makes life a lot easier and code a lot cleaner. This file format also saves opening of many files and the overhead of reading all of them separately, while saving the possibility one file may be locked and the whole application crashes grossly. The XMM file format also brings the ability to use manually generated mipmaps, and no texture atlasing/subdivision of said atlas.
 
 ## Structure
 
 ### Header
-The structure is made to be simple. The header, as of now, is 2 bytes long with a variable array of two shorts. The first byte is treated as a boolean by the loader. It marks whether or not there is any translucency within the alpha pixels of any image/mipmap level stored. This is checked, in code, by _hasTransparency = bytes[0] == 1_ for each image. The next byte represents the amount of mipmap levels, or images, stored. The variable array's length is reflected by the amount of images stored. Therefore, the second byte (amount of mipmap levels, or images) is the amount of 2 short width-height pairs there are. 
+The structure is made to be simple. The header, as of now, is 6 bytes long. The first 3 bytes is the signature of the file. It should be "xmm". The next byte represents the amount of mipmap levels, or images, stored. The following two bytes are the color model (Monochrome, RGB, RGBA) and compression. See XMI File Documentation for information on the contents.
 
 Refer to this table for reference.
 
-| Byte | Data Type | Resulting Data       |
-|------|-----------|----------------------|
-| 0    | boolean   | Transparency         |
-| 1    | byte      | Images/Mipmap Levels |
-| 2    | short     | Width                |
-| 3    | short     | Width                |
-| 4    | short     | Height               |
-| 5    | short     | Height               |
-| ...  | ...       | ...                  |
+| byte | data type | resulting data |
+|------|-----------|----------------|
+| 0    | byte      | X              |
+| 1    | byte      | M              |
+| 2    | byte      | M              |
+| 3    | byte      | Mipmap Levels  |
+| 4    | byte      | Color Model    |
+| 5    | byte      | Compression    |
 
 ### Body
-Directly after the array portion of the header are the pixels which are set in chunks. This means the first chunk of data is one image, and the next chunk is another image, and so on. See XMI File Documentation for more information on the structure of the stored images. The body lacks any width or height variables. See XMM File Documentation header section. They are stored in the header. Although, the transparency is retained. Therefore, the first byte is the transparency of body image. This is seperate from the header's transparency because this transparency variable is only for this set of pixels. Directly following this byte are the pixels.
+Directly after the header block lies the per-image data. It goes from highest quality, 0, to lowest quality, _length_. So the first level is the dictator of the color model and compression. See XMI File Documentation for more info regarding use of compression. The body block has 3 parts: Data Size, Image Size, and Image data. The data size is an int. The size is two shorts, representing width then height. Then finally the image data which spans till the end of the file. It is not to be assumed that _width * height * colorModel_ is the length of the image data. Image data can be compressed and you should respect a local order for your compression algorithms starting at 0 being NONE, 1 being inflate/deflate, or however you want.
 
-Refer to this table for reference. Note that byte 0 of the image is repeated only once for each image. If one where to store another image (in this case of the first image having two pixels, as per the reference table), then byte 9 would be _9 byte Transparency_.
+Refer to this table for reference.
 
-| Byte | Data Type | Resulting Data |
+| byte | data type | resulting data |
 |------|-----------|----------------|
-| 0    | byte      | Transparency   |
-| 1    | byte      | R              |
-| 2    | byte      | G              |
-| 3    | byte      | B              |
-| 4    | byte      | A              |
-| 5    | byte      | R              |
-| 6    | byte      | G              |
-| 7    | byte      | B              |
-| 8    | byte      | A              |
+| 0    | int       | Data Size 1    |
+| 1    | int       | Data Size 2    |
+| 2    | int       | Data Size 3    |
+| 3    | int       | Data Size 4    |
+| 4    | short     | Width 1        |
+| 5    | short     | Width 2        |
+| 6    | short     | Height 1       |
+| 7    | short     | Height 2       |
+| 8    | N/A       | Image Data     |
 | ..   | ..        | ..             |
